@@ -63,14 +63,15 @@ export const TALK = {
     win: 'YES. Tell everyone. Actually, I will tell everyone.', lose: 'The mouse slipped. The sun was in my eyes. It is night, but still.', draw: 'A DRAW. From a winning position. I am getting this framed.', mercy: 'Back again? Same ending, same result.'
   },
   nicky: {
-    title: 'Nicky is already attacking', rule: 'Survive the attack.', sub: '',
-    intro: 'I do not defend. I do not trade. I see a king and I run at it. You have the white pieces. Good luck to them.',
-    start: ['No plan B. Barely a plan A.'],
-    took: ['CRUNCH.', 'Open the lines! Open everything!', 'One less guy guarding you.'],
-    lost: ['Keep it. I am not here for material.', 'Worth it. Probably.', 'You take, I attack. That is the deal.'],
-    check: ['CHECK. Where are you going?', 'Check! And I have more where that came from.'], checked: ['Hey. I am the one attacking here.', 'Rude.'],
-    chat: ['Everything I own is pointed at your king.', 'Castling is just hiding with extra steps.', 'I have not looked at my own king in ten moves.', 'The h-file says hi.', 'Dad says I should develop first. Dad is not here.'],
-    sac: ['THE ROOOK!'], win: 'THE ROOOK! It was always going to end like this.', lose: 'You lived. Respect. I would do every single sacrifice again.', draw: 'You wriggled out with a draw. That counts as surviving. Ugh.', mercy: 'Again? Good. I had another sacrifice saved up.'
+    title: "Survive Nicky's attack", rule: 'Survive the attack.', sub: '',
+    rules: n => `<p>You have White. The fight has already started, and Nicky moves first.</p><ul><li><b>You win</b> if you last ${n} moves and are not behind on material.</li><li><b>You also win</b> with a checkmate or a draw.</li><li><b>You lose</b> if you get checkmated, or are behind on material after move ${n}.</li></ul>`,
+    intro: 'I see a king and I run at it.',
+    start: ['No plan B. Barely a plan A.', 'I hope your king has good shoes.'],
+    took: ['CRUNCH.', 'You will not be needing that.', 'Thanks. I was hungry.', 'Put it on your tab.'],
+    lost: ['Keep it. You will want a souvenir.', 'Cute. Now look at your king.', 'Fine. I have more.'],
+    check: ['CHECK. Run.', 'Check. Pack a bag.', 'Check! Where are you going?'], checked: ['Rude.', 'Oh, now you want to attack?'],
+    chat: ['I have seen better defense from a folding chair.', '2000 rated? On what site?', 'Take your time. It will not help.', 'Are you defending or decorating?', 'You play like you are asking for permission.', 'Your king should call someone.', 'Mom put up more of a fight than this.', 'Castling is just hiding with extra steps.', 'Dad says I should develop first. Dad is not here.', 'Everything I own is pointed at your king.'],
+    sac: ['THE ROOKKKK!'], win: 'THE ROOKKKK! It was always going to end like this.', lose: 'You lived. Respect. I am still telling people I won.', draw: 'You wriggled out with a draw. That counts as surviving. Ugh.', mercy: 'Back for more? Good. I had another sacrifice saved up.'
   },
   dad: {
     title: 'Dad has pulled up a chair', rule: 'Beat Dad.', sub: 'A full game with no tricks.',
@@ -84,4 +85,4 @@ export const TALK = {
   }
 };
 // Kept unreadable so a peek at the source does not spoil the ending.
-export const PRIZE = JSON.parse(new TextDecoder().decode(Uint8Array.from(atob('eyJoIjogIllvdSB3b24gYSBjaGVzcy5jb20gbWVtYmVyc2hpcCEiLCAicCI6ICJZb3UgYmVhdCBhbGwgZm91ciBvZiB1cywgc28gbm93IHlvdSBjYW4gZ28gYmVhdCBldmVyeWJvZHkgZWxzZS4gTWVycnkgQ2hyaXN0bWFzLiBXZSBsb3ZlIHlvdSwgYW5kIHdlIHdhbnQgYSByZW1hdGNoLiIsICJzYXlzIjogeyJtb20iOiAiSSBrbml0dGVkIGl0IGEgbGl0dGxlIGNvdmVyLiIsICJhbGV4IjogIkJlc3Qgb2YgdGhyZWUuIiwgIm5pY2t5IjogIlRIRSBST09PSyEiLCAiZGFkIjogIldlbGwgcGxheWVkLiBFdmVuIEJvdHZpbm5payB3b3VsZCBoYXZlIHJlc2lnbmVkLiJ9LCAibWFpbCI6ICJDb21lIGZpbmQgdXMgYW5kIHdlJ2xsIHNldCBpdCB1cC4ifQ=='), c => c.charCodeAt(0))));
+export const PRIZE = JSON.parse(new TextDecoder().decode(Uint8Array.from(atob('eyJoIjogIllvdSB3b24gYSBjaGVzcy5jb20gbWVtYmVyc2hpcCEiLCAicCI6ICJZb3UgYmVhdCBhbGwgZm91ciBvZiB1cywgc28gbm93IHlvdSBjYW4gZ28gYmVhdCBldmVyeWJvZHkgZWxzZS4gTWVycnkgQ2hyaXN0bWFzLiBXZSBsb3ZlIHlvdSwgYW5kIHdlIHdhbnQgYSByZW1hdGNoLiIsICJzYXlzIjogeyJtb20iOiAiSSBrbml0dGVkIGl0IGEgbGl0dGxlIGNvdmVyLiIsICJhbGV4IjogIkJlc3Qgb2YgdGhyZWUuIiwgIm5pY2t5IjogIlRIRSBST09LS0tLISIsICJkYWQiOiAiV2VsbCBwbGF5ZWQuIEV2ZW4gQm90dmlubmlrIHdvdWxkIGhhdmUgcmVzaWduZWQuIn0sICJtYWlsIjogIkNvbWUgZmluZCB1cyBhbmQgd2UnbGwgc2V0IGl0IHVwLiJ9'), c => c.charCodeAt(0))));

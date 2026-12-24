@@ -73,7 +73,7 @@ const piece = k => `<svg viewBox="0 0 40 40"><use href="#${k}"/></svg>`;
 function newGame(i) {
   const lv = LEVELS[i], n = save.lost[i];
   G = { i, lv, talk: TALK[lv.id], ch: lv.fen ? new Chess(lv.fen) : new Chess(), m: lv.mercy(n),
-    log: [], last: [], sel: null, pre: null, over: false, live: false, mine: 0, quiet: 0, cheats: 0, stole: false, stealAt: 4 + Math.floor(Math.random() * 3), said: '', cheatSq: null, view: null };
+    log: [], last: [], sel: null, pre: null, over: false, live: false, mine: 0, quiet: 0, cheats: 0, stole: false, stealAt: 4 + Math.floor(Math.random() * 3), used: new Set(), cheatSq: null, view: null };
   G.hist = [{ fen: G.ch.fen(), last: [], cheat: null }];
   G.startMat = tally(G.ch);
   say(G.talk.intro, 'calm'); draw();
@@ -81,10 +81,11 @@ function newGame(i) {
 const tally = ch => { const c = { w: {}, b: {} }; for (const r of ch.board()) for (const p of r) if (p) c[p.color][p.type] = (c[p.color][p.type] || 0) + 1; return c; };
 
 function say(text, mood = 'calm', loud = false) {
-  $('say').textContent = text; $('say').classList.toggle('loud', loud); $('say').classList.toggle('long', text.length > 84); $('face').innerHTML = face(G.lv.id, mood); G.quiet = 0;
+  $('say').style.visibility = ''; $('say').textContent = text; $('say').classList.toggle('loud', loud); $('say').classList.toggle('long', text.length > 84); $('face').innerHTML = face(G.lv.id, mood); G.quiet = 0;
   if (!calm) $('say').animate?.([{ transform: 'scale(.94)', opacity: .4 }, { transform: 'none', opacity: 1 }], { duration: 220, easing: 'ease-out' });
 }
-const line = (list, mood) => { let t = pick(list); if (list.length > 1) while (t === G.said) t = pick(list); G.said = t; say(t, mood); };
+// Prefers lines not heard yet this game.
+const line = (list, mood) => { const fresh = list.filter(t => !G.used.has(t)), t = pick(fresh.length ? fresh : list); G.used.add(t); say(t, mood); };
 
 /* drawing */
 const sqs = {};
@@ -110,7 +111,7 @@ function draw() {
   $('bottom').innerHTML = bar('you', 'You', G.lv.id === 'nicky' ? `Survived ${Math.min(G.mine, G.m.moves)} of ${G.m.moves} moves` : '', gone('b'));
   $('ladder').innerHTML = LEVELS.map((l, i) => `<div class="${i < save.level ? 'won' : i === G.i ? 'now' : ''}">${face(l.id, i < save.level ? 'mad' : 'calm')}${i < save.level ? 'Beaten' : l.name}</div>`).join('') + `<div class="gift">${gift(false)}Gift</div>`;
   let sub = G.talk.sub;
-  if (G.lv.id === 'nicky') { sub = `Last ${G.m.moves} moves without being mated, and don't end up behind on material. Or just win.`; }
+  if (G.lv.id === 'nicky') { sub = `Last ${G.m.moves} moves and don't finish behind on material. A checkmate or a draw also wins.`; }
   $('goal').innerHTML = `${G.talk.rule}<span>${sub}</span>` + (G.lv.id === 'nicky' ? `<span>Move ${Math.min(G.mine, G.m.moves)} of ${G.m.moves}. Material: ${(x => x === 0 ? 'even' : x > 0 ? 'you are up ' + x : 'you are down ' + -x)(material(G.ch))}.</span>` : '');
   $('meter').hidden = G.lv.id !== 'nicky'; $('meter').firstChild.style.width = Math.min(100, 100 * G.mine / (G.m.moves || 1)) + '%';
   const first = G.lv.first ? 1 : 0; let h = '';
@@ -214,8 +215,9 @@ function apply(mv) {
 function mine(mv) {
   const m = apply(mv); G.mine++;
   if (finished()) return;
-  if (m.captured && (VAL[m.captured] >= 3 || Math.random() < .4)) line(G.talk.lost, 'up');
-  else if (G.ch.inCheck()) line(G.talk.checked, 'mad');
+  const nicky = G.lv.id === 'nicky', talks = !nicky || (G.quiet > 1 && Math.random() < .3);
+  if (talks && m.captured && (VAL[m.captured] >= 3 || Math.random() < .4)) { line(G.talk.lost, 'up'); if (nicky) G.quiet = -1; }
+  else if (talks && G.ch.inCheck()) { line(G.talk.checked, 'mad'); if (nicky) G.quiet = -1; }
   theirs();
 }
 function finished() {
@@ -244,6 +246,8 @@ async function theirs() {
   } else {
     const sac = lv.id === 'nicky' && isSac(fen, parse(u)), m = apply(parse(u));
     if (sac) { say(talk.sac[0], 'mad', true); beep('loud'); }
+    else if (lv.id === 'nicky' && !(++g.quiet > 2 && Math.random() < .6)) { if (g.quiet > 0) $('say').style.visibility = 'hidden'; } // mostly he just plays
+    else if (lv.id === 'nicky') ch.inCheck() ? line(talk.check, 'smug') : line(m.captured ? talk.took : talk.chat, 'smug');
     else if (ch.inCheck()) line(talk.check, lv.id === 'mom' ? 'up' : 'smug');
     else if (m.captured && (VAL[m.captured] >= 3 || Math.random() < .4)) line(talk.took, lv.id === 'mom' ? 'up' : 'smug');
     else if (++g.quiet >= 3 && Math.random() < .5) line(talk.chat, pick(lv.id === 'mom' ? ['calm', 'up'] : ['calm', 'smug', 'up']));
@@ -262,8 +266,8 @@ function card(html, go, cls = '') {
 }
 function intro(i) {
   newGame(i); const t = G.talk, n = save.lost[i];
-  card(`<div class="pic">${face(G.lv.id, i ? 'smug' : 'up')}</div><h2>${t.title}</h2><p>${n ? t.mercy : t.intro}</p><p><b>${t.rule}</b> ${i === 2 ? `Last ${G.m.moves} moves without being mated, and don't end up behind on material.` : t.sub}</p><button class="btn go">Play ${G.lv.name}</button>`, () => {
-    $('modal').hidden = true; G.live = true; line(t.start, i ? 'smug' : 'calm'); draw(); beep('move');
+  card(`<div class="pic">${face(G.lv.id, i ? 'smug' : 'up')}</div><h2>${t.title}</h2>${t.rules ? t.rules(G.m.moves) : `<p>${n ? t.mercy : t.intro}</p><p><b>${t.rule}</b> ${t.sub}</p>`}<button class="btn go">Play ${G.lv.name}</button>`, () => {
+    $('modal').hidden = true; G.live = true; line(t.rules && n ? [t.mercy] : t.start, i ? 'smug' : 'calm'); draw(); beep('move');
     if (G.lv.first) theirs();
   });
 }
