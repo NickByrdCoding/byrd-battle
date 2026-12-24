@@ -285,7 +285,7 @@ function prize() {
 }
 function hello() {
   newGame(0);
-  card(`<h2>There is a present here with your name on it</h2><div class="four">${LEVELS.map(l => face(l.id, l.id === 'mom' ? 'up' : 'smug')).join('')}</div><p>Mom, Alex, Nicky and Dad are standing in front of it. Beat all four at chess and it is yours. Lose, and you can always try again.</p><button class="btn go">I'm ready</button>`, () => intro(0));
+  card(`<h2>Merry Christmas!</h2><div class="four">${LEVELS.map(l => face(l.id, l.id === 'mom' ? 'up' : 'smug')).join('')}</div><p>You need to beat us to find your gift. Best of luck!</p><button class="btn go">I'm ready</button>`, () => intro(0));
 }
 
 $('resign').onclick = () => { if (G.live) end('lose', 'You resigned.'); };
