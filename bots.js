@@ -92,7 +92,7 @@ export function momCheat(fen, steal) {
       const d = new Chess(fen);
       d.remove(p.square); d.remove(s); d.put({ type: p.type, color: me }, s);
       const f = d.fen().split(' ');
-      const next = [f[0], him, '-', '-', '0', +f[5] + 1].join(' ');
+      const next = [f[0], him, f[2], '-', '0', +f[5] + 1].join(' ');
       let n; try { n = new Chess(next); } catch { continue; }
       const king = n.findPiece({ type: 'k', color: me })[0];
       if (n.isAttacked(king, him) || n.isGameOver()) continue;

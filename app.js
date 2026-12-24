@@ -165,9 +165,15 @@ $('board').addEventListener('click', e => {
   if (e.detail === 0 && p?.color === 'w') { G.sel = s; draw(); return; }
   if (G.sel && s !== G.sel && p?.color !== 'w') tryMove(G.sel, s);
 });
+// The king dropped on his own rook also castles, as long as castling is legal.
+function castleTo(from, to) {
+  const k = G.ch.get(from), r = G.ch.get(to), side = to[0] === 'h' ? 'g1' : 'c1';
+  return from === 'e1' && k?.type === 'k' && r?.type === 'r' && r.color === k.color && G.ch.moves({ square: from, verbose: true }).some(x => x.to === side && x.san.startsWith('O-O')) ? side : to;
+}
 function tryMove(from, to, probe) {
   if (!G.live || G.over) return false;
   if (!myTurn()) { if (probe) return false; G.pre = { from, to }; G.sel = null; draw(); return true; }
+  to = castleTo(from, to);
   const m = G.ch.moves({ square: from, verbose: true }).filter(x => x.to === to);
   if (!m.length) { if (!probe) { G.sel = null; draw(); } return false; }
   if (m[0].promotion) { promote(from, to); return true; }
@@ -246,7 +252,7 @@ async function theirs() {
   if (lv.id === 'nicky' && g.mine >= g.m.moves) {
     const x = material(ch); return end(x >= 0 ? 'win' : 'lose', x >= 0 ? 'You survived the attack.' : `You lasted, but you are down ${-x} points.`);
   }
-  if (g.pre) { const { from, to } = g.pre; g.pre = null; const m = ch.moves({ square: from, verbose: true }).find(x => x.to === to); if (m) mine({ from, to, promotion: m.promotion && 'q' }); else draw(); }
+  if (g.pre) { const { from } = g.pre, to = castleTo(from, g.pre.to); g.pre = null; const m = ch.moves({ square: from, verbose: true }).find(x => x.to === to); if (m) mine({ from, to, promotion: m.promotion && 'q' }); else draw(); }
 }
 
 /* cards */
