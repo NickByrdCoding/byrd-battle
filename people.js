@@ -76,6 +76,7 @@ export const TALK = {
   dad: {
     title: 'Dad has pulled up a chair', rule: 'Beat Dad.', sub: 'A full game with no tricks.',
     intro: 'So, you got past everyone. Sit. I learned from old Soviet chess books. I could not read them, but the diagrams were very stern.',
+    introSkipped: 'So, you came straight to me. Brave. Sit. I learned from old Soviet chess books. I could not read them, but the diagrams were very stern.',
     start: ['In the Soviet school, first you study endgames. Then you may have a snack.', 'Botvinnik prepared for months. I had a sandwich. Let us begin.'],
     took: ['Karpov would squeeze you slowly. I am hungry, so I just took it.', 'The Soviet school says a pawn is a pawn. This was better than a pawn.', 'Nothing personal. In Moscow this is how we say hello.'],
     lost: ['Tal gave away pieces all the time. He meant to, though.', 'I am not mad. I am just down material.', 'We will call that a Russian sacrifice. It sounds planned.'],

@@ -265,8 +265,9 @@ function card(html, go, cls = '') {
   const b = $('card').querySelector('button'); if (b) { b.onclick = go; b.focus({ preventScroll: true }); }
 }
 function intro(i) {
+  if (named() >= 0) history.replaceState(null, '', '#' + LEVELS[i].id);
   newGame(i); const t = G.talk, n = save.lost[i];
-  card(`<div class="pic">${face(G.lv.id, i ? 'smug' : 'up')}</div><h2>${t.title}</h2>${t.rules ? t.rules(G.m.moves) : `<p>${n ? t.mercy : t.intro}</p><p><b>${t.rule}</b> ${t.sub}</p>`}<button class="btn go">Play ${G.lv.name}</button>`, () => {
+  card(`<div class="pic">${face(G.lv.id, i ? 'smug' : 'up')}</div><h2>${t.title}</h2>${t.rules ? t.rules(G.m.moves) : `<p>${n ? t.mercy : i === 3 && save.skipped ? t.introSkipped : t.intro}</p><p><b>${t.rule}</b> ${t.sub}</p>`}<button class="btn go">Play ${G.lv.name}</button>`, () => {
     $('modal').hidden = true; G.live = true; line(t.rules && n ? [t.mercy] : t.start, i ? 'smug' : 'calm'); draw(); beep('move');
     if (G.lv.first) theirs();
   });
@@ -283,9 +284,10 @@ function end(res, why) {
   }, 1600);
 }
 function prize() {
+  if (named() >= 0) history.replaceState(null, '', location.pathname + location.search);
   if (!G) newGame(3);
   beep('win');
-  card(`<div class="pic">${gift(true)}</div><h2>${PRIZE.h}</h2><p>${PRIZE.p}</p><div class="says">${Object.entries(PRIZE.says).map(([k, v]) => `<div>${face(k, 'up')}“${v}”</div>`).join('')}</div><p>${PRIZE.mail}</p><button class="btn go">Play it all again</button>`, () => { save = { level: 0, lost: [0, 0, 0, 0] }; store(); hello(); }, 'win');
+  card(`<div class="pic">${gift(true)}</div><h2>${PRIZE.h}</h2><p>${save.skipped ? PRIZE.p.replace('all four of us', 'us') : PRIZE.p}</p><div class="says">${Object.entries(PRIZE.says).map(([k, v]) => `<div>${face(k, 'up')}“${v}”</div>`).join('')}</div><p>${PRIZE.mail}</p><button class="btn go">Play it all again</button>`, () => { save = { level: 0, lost: [0, 0, 0, 0] }; store(); hello(); }, 'win');
   if (!calm) for (let k = 0; k < 70; k++) {
     const e = document.createElement('div'), x = Math.random() * innerWidth;
     e.style.cssText = `position:fixed;top:-20px;left:${x}px;width:9px;height:14px;z-index:30;pointer-events:none;background:${pick(['#f2c14e', '#fff', '#6f9150', '#ff8f7a'])}`;
@@ -311,5 +313,13 @@ function preview(only) {
   $('skip').onclick = e => { const i = e.target.dataset.i; if (i === undefined) return; if (+i === 4) prize(); else { save.level = +i; intro(+i); } };
   if ($('modal').hidden === false && !G.live) $('modal').hidden = true;
 }
-if (save.level >= 4) prize(); else if (save.level || save.lost[0]) intro(save.level); else hello();
-engine.boot(); preview(); addEventListener('hashchange', preview);
+// #dad (or a link ending in /Dad, sent here by 404.html) starts that opponent. The name follows him to
+// the next level, so a refresh does not send him back to the start.
+const named = () => LEVELS.findIndex(l => '#' + l.id === location.hash.toLowerCase());
+function jump() {
+  const i = named(); if (i < 0) return false;
+  if (i > save.level) { save.skipped = true; store(); }
+  intro(i); return true;
+}
+if (jump()) ; else if (save.level >= 4) prize(); else if (save.level || save.lost[0]) intro(save.level); else hello();
+engine.boot(); preview(); addEventListener('hashchange', () => { preview(); jump(); });

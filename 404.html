@@ -1,0 +1,9 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width">
+<title>Byrd Battle</title>
+<script>
+// /byrd-battle/Dad -> /byrd-battle/#dad, in any mix of capitals. Anything else goes to the start.
+var parts = location.pathname.split('/').filter(Boolean), name = (parts[1] || '').toLowerCase();
+location.replace('/' + (parts[0] || '') + '/' + (/^(mom|alex|nicky|dad)$/.test(name) ? '#' + name : ''));
+</script></head>
+<body style="background:#1c1a17;color:#f4f1ec;font-family:sans-serif"><p><a href="/byrd-battle/" style="color:inherit">Go to Byrd Battle</a></p></body></html>
